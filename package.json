@@ -9,6 +9,7 @@
   ],
   "scripts": {
     "build": "tsc",
+    "check:unicode": "node scripts/check-invisible-unicode.mjs",
     "test": "tsx --test test/*.ts",
     "test:watch": "tsx --test --watch test/*.ts"
   },
