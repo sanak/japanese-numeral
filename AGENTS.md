@@ -11,6 +11,7 @@ npm ci
 npm run build        # tsc -> dist/ (CommonJS + .d.ts)
 npm test             # node:test through tsx, no build needed
 npm run test:watch
+npm run check:unicode  # fail on invisible Unicode characters
 
 # One file / one test by name
 npx tsx --test test/utils.ts
@@ -37,6 +38,15 @@ The public API is the three functions exported from `src/index.ts`; everything i
 - **Table key order matters.** `largeNumbers` and `smallNumbers` must stay in descending order because the parsers consume the string from the largest unit down. `n2kan()` uses the key index in `japaneseNumerics` as the digit value, so 〇 to 九 must stay first and in order.
 - **Invalid input must throw `TypeError`.** This works because unknown characters look up as `undefined` and become `NaN`, which `kanji2number` checks for. Ambiguous input such as `二千〇十` must throw too, not be guessed.
 - **Parsing must stay linear time.** The parsers use `lastIndexOf` instead of regexes such as `/(.+)万/` to avoid ReDoS, and a test enforces a time limit on long input.
+
+## Supply-chain safety
+
+These rules guard against attacks such as GlassWorm, which hides code in invisible Unicode characters and spreads through npm packages and stolen credentials.
+
+- `.npmrc` disables dependency install scripts. Do not override it, and do not add or upgrade dependencies without asking.
+- Never add invisible Unicode (zero-width, bidi, variation selectors, private use). Write escapes such as `\u{E0100}` when a test needs one.
+- If you find such characters, stop and report them. Do not decode or run them.
+- A diff that looks clean is not proof. Run `npm run check:unicode` when reviewing external changes, before installing or running anything.
 
 ## Release
 
